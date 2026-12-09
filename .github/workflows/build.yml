@@ -45,7 +45,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ env.PROJECT_PATH }}/build
-          key: esp-idf-build-${{ env.PROJECT_PATH }}-${{ env.ESP_TARGET }}-${{ env.IDF_VERSION }}-${{ hashFiles(format('{0}/**/CMakeLists.txt', env.PROJECT_PATH), format('{0}/sdkconfig*', env.PROJECT_PATH), format('{0}/**/*.c', env.PROJECT_PATH), format('{0}/**/*.h', env.PROJECT_PATH), format('{0}/**/idf_component.yml', env.PROJECT_PATH)) }}
+          # key: esp-idf-build-${{ env.PROJECT_PATH }}-${{ env.ESP_TARGET }}-${{ env.IDF_VERSION }}-${{ hashFiles(format('{0}/**/CMakeLists.txt', env.PROJECT_PATH), format('{0}/sdkconfig*', env.PROJECT_PATH), format('{0}/**/*.c', env.PROJECT_PATH), format('{0}/**/*.h', env.PROJECT_PATH), format('{0}/**/idf_component.yml', env.PROJECT_PATH)) }}
+          key: esp-idf-build-${{ env.PROJECT_PATH }}-${{ env.ESP_TARGET }}-${{ env.IDF_VERSION }}-${{ hashFiles(format('{0}/sdkconfig*', env.PROJECT_PATH), format('{0}/**/idf_component.yml', env.PROJECT_PATH), format('{0}/**/*.{{c,cpp,h,hpp}}', env.PROJECT_PATH), format('{0}/**/CMakeLists.txt', env.PROJECT_PATH)) }} 
+          
           restore-keys: |
             esp-idf-build-${{ env.PROJECT_PATH }}-${{ env.ESP_TARGET }}-${{ env.IDF_VERSION }}-
 
