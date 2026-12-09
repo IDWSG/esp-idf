@@ -6,13 +6,18 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      project_path:
+        description: '应用工程相对路径（含 CMakeLists.txt 的目录）'
+        required: true
+        default: 'examples/protocols/mqtt5' # 工程路径
+        type: string
       target:
         description: '芯片型号'
-        default: ${{ vars.ESP_TARGET }}
+        default: 'esp32s3'
         required: true
       idf_version:
         description: 'ESP-IDF 版本'
-        default: ${{ vars.IDF_VERSION }}
+        default: 'v5.5' # 改为字面量（请确认与你 Variables 里的值一致）
         required: true
 
 jobs:
@@ -20,22 +25,30 @@ jobs:
     runs-on: ubuntu-latest
     env:
       IDF_VERSION: ${{ github.event.inputs.idf_version || vars.IDF_VERSION }}
-      ESP_TARGET: ${{ github.event.inputs.target || vars.ESP_TARGET }}
+      ESP_TARGET: ${{ github.event.inputs.target || 'esp32s3' }}
+      PROJECT_PATH: ${{ github.event.inputs.project_path || 'examples/protocols/mqtt5' }} # 同步修改这里
+
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: 'recursive'
 
-      # 1. 缓存 build 目录（增量编译核心）
+      - name: Validate project path
+        run: |
+          if [ ! -f "$PROJECT_PATH/CMakeLists.txt" ]; then
+            echo "::error::路径 $PROJECT_PATH 下没有 CMakeLists.txt，请检查 project_path"
+            exit 1
+          fi
+          echo "将编译工程: $PROJECT_PATH (target=$ESP_TARGET, idf=$IDF_VERSION)"
+
       - name: Cache build directory
         uses: actions/cache@v4
         with:
-          path: build
-          key: esp-idf-build-${{ env.ESP_TARGET }}-${{ env.IDF_VERSION }}-${{ hashFiles('**/CMakeLists.txt', '**/idf_component.yml', 'sdkconfig*', '**/*.c', '**/*.h') }}
+          path: ${{ env.PROJECT_PATH }}/build
+          key: esp-idf-build-${{ env.PROJECT_PATH }}-${{ env.ESP_TARGET }}-${{ env.IDF_VERSION }}-${{ hashFiles(format('{0}/**/CMakeLists.txt', env.PROJECT_PATH), format('{0}/sdkconfig*', env.PROJECT_PATH), format('{0}/**/*.c', env.PROJECT_PATH), format('{0}/**/*.h', env.PROJECT_PATH), format('{0}/**/idf_component.yml', env.PROJECT_PATH)) }}
           restore-keys: |
-            esp-idf-build-${{ env.ESP_TARGET }}-${{ env.IDF_VERSION }}-
+            esp-idf-build-${{ env.PROJECT_PATH }}-${{ env.ESP_TARGET }}-${{ env.IDF_VERSION }}-
 
-      # 2. 缓存工具链/组件下载（~/.espressif 里主要是 tools 和 python_env）
       - name: Cache espressif tools
         uses: actions/cache@v4
         with:
@@ -44,13 +57,23 @@ jobs:
           restore-keys: |
             esp-idf-tools-
 
-      # 3. 用官方镜像跑编译，挂载 build 和 ~/.espressif
       - name: Build in ESP-IDF container
         run: |
           docker run --rm \
             -v ${{ github.workspace }}:/project \
             -v $HOME/.espressif:/root/.espressif \
-            -w /project \
+            -w /project/${{ env.PROJECT_PATH }} \
             -e IDF_TARGET=${{ env.ESP_TARGET }} \
             espressif/idf:${{ env.IDF_VERSION }} \
-            bash -c "idf.py set-target $IDF_TARGET && idf.py build"
+            bash -c "idf.py set-target ${{ env.ESP_TARGET }} && idf.py build"
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ env.ESP_TARGET }}
+          path: |
+            ${{ env.PROJECT_PATH }}/build/*.bin
+            ${{ env.PROJECT_PATH }}/build/*.elf
+            ${{ env.PROJECT_PATH }}/build/*.map
+            ${{ env.PROJECT_PATH }}/build/flasher_args.json
+          if-no-files-found: warn # 首次跑建议用 warn，确认产物路径后再改 error
