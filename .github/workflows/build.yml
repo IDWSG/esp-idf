@@ -81,5 +81,6 @@ jobs:
             ${{ env.PROJECT_PATH }}/build/flasher_args.json
             ${{ env.PROJECT_PATH }}/build/bootloader/bootloader.bin
             ${{ env.PROJECT_PATH }}/build/partition_table/partition_table.bin
+            ${{ env.PROJECT_PATH }}/build/partition-table/partition-table.bin
           # path: ${{ env.PROJECT_PATH }}/build/
           if-no-files-found: warn
