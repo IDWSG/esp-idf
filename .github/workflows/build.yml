@@ -9,7 +9,7 @@ on:
       project_path:
         description: '应用工程相对路径（含 CMakeLists.txt 的目录）'
         required: true
-        default: 'examples/protocols/mqtt5'
+        default: 'apps/void'
         type: string
       target:
         description: '芯片型号'
