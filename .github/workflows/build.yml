@@ -24,7 +24,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      # 增加 || 'v5.5' 兜底，防止 vars.IDF_VERSION 未配置导致 docker 镜像名报错
       IDF_VERSION: ${{ github.event.inputs.idf_version || vars.IDF_VERSION || 'v5.5' }}
       ESP_TARGET: ${{ github.event.inputs.target || 'esp32s3' }}
       PROJECT_PATH: ${{ github.event.inputs.project_path || 'examples/protocols/mqtt5' }}
@@ -46,7 +45,6 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ env.PROJECT_PATH }}/build
-          # 修复了之前 hashFiles 多参数导致的解析报错，统一用单条字符串匹配
           key: esp-idf-build-${{ env.PROJECT_PATH }}-${{ env.ESP_TARGET }}-${{ env.IDF_VERSION }}-${{ hashFiles(format('{0}/sdkconfig*', env.PROJECT_PATH), format('{0}/**/idf_component.yml', env.PROJECT_PATH), format('{0}/**/*.{{c,cpp,h,hpp}}', env.PROJECT_PATH), format('{0}/**/CMakeLists.txt', env.PROJECT_PATH)) }}
           restore-keys: |
             esp-idf-build-${{ env.PROJECT_PATH }}-${{ env.ESP_TARGET }}-${{ env.IDF_VERSION }}-
@@ -61,8 +59,13 @@ jobs:
 
       - name: Build in ESP-IDF container
         run: |
-          # 去掉了反斜杠续行，写在了一行里，防止 Linux/Windows 换行符引发不可见字符报错
-          docker run --rm -v ${{ github.workspace }}:/project -v $HOME/.espressif:/root/.espressif -w /project/${{ env.PROJECT_PATH }} -e IDF_TARGET=${{ env.ESP_TARGET }} espressif/idf:${{ env.IDF_VERSION }} bash -c "idf.py set-target ${{ env.ESP_TARGET }} && idf.py build"
+          docker run --rm \
+            -v ${{ github.workspace }}:/project \
+            -v $HOME/.espressif:/root/.espressif \
+            -w /project/${{ env.PROJECT_PATH }} \
+            -e IDF_TARGET=${{ env.ESP_TARGET }} \
+            espressif/idf:${{ env.IDF_VERSION }} \
+            bash -c "idf.py set-target ${{ env.ESP_TARGET }} && idf.py build"
 
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
@@ -70,83 +73,6 @@ jobs:
           name: firmware-${{ env.ESP_TARGET }}
           path: |
             ${{ env.PROJECT_PATH }}/build/*.bin
-            ${{ env.ESP_TARGET }}.elf
-            ${{ env.PROJECT_PATH }}/build/*.elf
-            ${{ env.PROJECT_PATH }}/build/*.map
-            ${{ env.PROJECT_PATH }}/build/flasher_args.json
-          if-no-files-found: warnname: Build ESP-IDF Firmware
-
-on:
-  push:
-    branches: [ main, master ]
-  pull_request:
-  workflow_dispatch:
-    inputs:
-      project_path:
-        description: '应用工程相对路径（含 CMakeLists.txt 的目录）'
-        required: true
-        default: 'examples/protocols/mqtt5'
-        type: string
-      target:
-        description: '芯片型号'
-        default: 'esp32s3'
-        required: true
-      idf_version:
-        description: 'ESP-IDF 版本'
-        default: 'v5.5'
-        required: true
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    env:
-      # 增加 || 'v5.5' 兜底，防止 vars.IDF_VERSION 未配置导致 docker 镜像名报错
-      IDF_VERSION: ${{ github.event.inputs.idf_version || vars.IDF_VERSION || 'v5.5' }}
-      ESP_TARGET: ${{ github.event.inputs.target || 'esp32s3' }}
-      PROJECT_PATH: ${{ github.event.inputs.project_path || 'examples/protocols/mqtt5' }}
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: 'recursive'
-
-      - name: Validate project path
-        run: |
-          if [ ! -f "$PROJECT_PATH/CMakeLists.txt" ]; then
-            echo "::error::路径 $PROJECT_PATH 下没有 CMakeLists.txt，请检查 project_path"
-            exit 1
-          fi
-          echo "将编译工程: $PROJECT_PATH (target=$ESP_TARGET, idf=$IDF_VERSION)"
-
-      - name: Cache build directory
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.PROJECT_PATH }}/build
-          # 修复了之前 hashFiles 多参数导致的解析报错，统一用单条字符串匹配
-          key: esp-idf-build-${{ env.PROJECT_PATH }}-${{ env.ESP_TARGET }}-${{ env.IDF_VERSION }}-${{ hashFiles(format('{0}/sdkconfig*', env.PROJECT_PATH), format('{0}/**/idf_component.yml', env.PROJECT_PATH), format('{0}/**/*.{{c,cpp,h,hpp}}', env.PROJECT_PATH), format('{0}/**/CMakeLists.txt', env.PROJECT_PATH)) }}
-          restore-keys: |
-            esp-idf-build-${{ env.PROJECT_PATH }}-${{ env.ESP_TARGET }}-${{ env.IDF_VERSION }}-
-
-      - name: Cache espressif tools
-        uses: actions/cache@v4
-        with:
-          path: ~/.espressif
-          key: esp-idf-tools-${{ env.IDF_VERSION }}
-          restore-keys: |
-            esp-idf-tools-
-
-      - name: Build in ESP-IDF container
-        run: |
-          # 去掉了反斜杠续行，写在了一行里，防止 Linux/Windows 换行符引发不可见字符报错
-          docker run --rm -v ${{ github.workspace }}:/project -v $HOME/.espressif:/root/.espressif -w /project/${{ env.PROJECT_PATH }} -e IDF_TARGET=${{ env.ESP_TARGET }} espressif/idf:${{ env.IDF_VERSION }} bash -c "idf.py set-target ${{ env.ESP_TARGET }} && idf.py build"
-
-      - name: Upload firmware artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: firmware-${{ env.ESP_TARGET }}
-          path: |
-            ${{ env.PROJECT_PATH }}/build/*.bin
-            ${{ env.ESP_TARGET }}.elf
             ${{ env.PROJECT_PATH }}/build/*.elf
             ${{ env.PROJECT_PATH }}/build/*.map
             ${{ env.PROJECT_PATH }}/build/flasher_args.json
