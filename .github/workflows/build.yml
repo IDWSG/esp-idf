@@ -75,8 +75,9 @@ jobs:
         with:
           name: firmware-${{ env.ESP_TARGET }}
           # 这里不再用通配符 *，直接精确提取你要的 void 相关文件
-          path: |
-            ${{ env.PROJECT_PATH }}/build/*.bin
-            ${{ env.PROJECT_PATH }}/build/*.elf
-            ${{ env.PROJECT_PATH }}/build/flasher_args.json
+          # path: |
+          #   ${{ env.PROJECT_PATH }}/build/*.bin
+          #   ${{ env.PROJECT_PATH }}/build/*.elf
+          #   ${{ env.PROJECT_PATH }}/build/flasher_args.json
+          path: ${{ env.PROJECT_PATH }}/build/
           if-no-files-found: warn
