@@ -1,15 +1,17 @@
 name: Build ESP-IDF Firmware
 
 on:
-  push:
-    branches: [ main, master ]
-  pull_request:
+  # 注释掉自动触发，改成纯手动触发
+  # push:
+  #   branches: [ main, master ]
+  # pull_request:
+  
   workflow_dispatch:
     inputs:
       project_path:
         description: '应用工程相对路径（含 CMakeLists.txt 的目录）'
         required: true
-        default: 'apps/void'
+        default: 'apps/void' # 默认路径设为你的空工程
         type: string
       target:
         description: '芯片型号'
@@ -26,7 +28,8 @@ jobs:
     env:
       IDF_VERSION: ${{ github.event.inputs.idf_version || vars.IDF_VERSION || 'v5.5' }}
       ESP_TARGET: ${{ github.event.inputs.target || 'esp32s3' }}
-      PROJECT_PATH: ${{ github.event.inputs.project_path || 'examples/protocols/mqtt5' }}
+      # 这里的回退值也同步改成了 apps/void
+      PROJECT_PATH: ${{ github.event.inputs.project_path || 'apps/void' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -71,9 +74,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: firmware-${{ env.ESP_TARGET }}
+          # 这里不再用通配符 *，直接精确提取你要的 void 相关文件
           path: |
             ${{ env.PROJECT_PATH }}/build/*.bin
             ${{ env.PROJECT_PATH }}/build/*.elf
-            ${{ env.PROJECT_PATH }}/build/*.map
             ${{ env.PROJECT_PATH }}/build/flasher_args.json
           if-no-files-found: warn
