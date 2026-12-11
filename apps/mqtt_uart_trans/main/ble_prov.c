@@ -97,9 +97,9 @@ static int gap_event_cb(struct ble_gap_event *event, void *arg) {
   case BLE_GAP_EVENT_CONNECT:
     if (event->connect.status == 0) {
       conn_handle = event->connect.conn_handle;
-      ESP_LOGI(TAG, "✅ 手机已连接，句柄: %d", conn_handle);
+      ESP_LOGI(TAG, "手机已连接，句柄: %d", conn_handle);
     } else {
-      ESP_LOGE(TAG, "❌ 连接失败，状态: %d", event->connect.status);
+      ESP_LOGE(TAG, "连接失败，状态: %d", event->connect.status);
       // 连接失败重新开启广播
       struct ble_gap_adv_params adv_params = {0};
       adv_params.conn_mode = BLE_GAP_CONN_MODE_UND;
