@@ -37,9 +37,9 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
   }
 }
 
-void mqtt_app_start(void) {
+void mqtt_app_start(const char *broker_uri) {
   esp_mqtt_client_config_t mqtt_cfg = {
-      .broker.address.uri = CONFIG_EXAMPLE_MQTT_BROKER_URI,
+      .broker.address.uri = broker_uri,
       // 如果是连局域网无密码的服务器，不需要证书；如果有密码，可以在这里加
       // .credentials
   };

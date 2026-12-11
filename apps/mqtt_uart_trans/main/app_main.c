@@ -87,6 +87,6 @@ void app_main(void) {
   ble_prov_notify("WiFi Connected! Config Success.");
 
   // 7. 启动 MQTT 和 UART 任务
-  mqtt_app_start();
+  mqtt_app_start("mqtt://192.168.43.1:1883");
   xTaskCreatePinnedToCore(uart_rx_task, "uart_rx_task", 4096, NULL, 5, NULL, 1);
 }
