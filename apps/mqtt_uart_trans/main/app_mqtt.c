@@ -2,7 +2,7 @@
 #include "app_uart.h"
 #include "esp_log.h"
 #include "mqtt_client.h"
-#include "protocol_examples_common.h"
+
 
 
 static const char *TAG = "MQTT_APP";
