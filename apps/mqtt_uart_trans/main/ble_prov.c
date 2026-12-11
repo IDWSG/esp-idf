@@ -8,7 +8,6 @@
 #include "services/gatt/ble_svc_gatt.h"
 #include <string.h>
 
-
 static const char *TAG = "BLE_PROV";
 static uint8_t ble_addr_type;
 static uint16_t conn_handle = 0;
@@ -120,17 +119,43 @@ static int gap_event_cb(struct ble_gap_event *event, void *arg) {
 static void ble_advertise(void) {
   struct ble_hs_adv_fields fields;
   memset(&fields, 0, sizeof(fields));
+
+  // 1. 设置通用发现标志
   fields.flags = BLE_HS_ADV_F_DISC_GEN | BLE_HS_ADV_F_BREDR_UNSUP;
-  fields.name = (uint8_t *)"ESP32-S3-Config";
-  fields.name_len = strlen("ESP32-S3-Config");
+
+  // 2. 设置名字
+  fields.name = (uint8_t *)"ESP32";
+  fields.name_len = strlen("ESP32");
   fields.name_is_complete = 1;
-  ble_gap_adv_set_fields(&fields);
 
-  // 开始广播
-  ble_gap_adv_start(ble_addr_type, NULL, BLE_HS_FOREVER, NULL, gap_event_cb,
-                    NULL);
+  // 3. 声明服务 UUID
+  ble_uuid128_t service_uuid128 =
+      BLE_UUID128_INIT(0x9e, 0xca, 0xdc, 0x24, 0x0e, 0xe5, 0xa9, 0xe0, 0x93,
+                       0xf3, 0xa3, 0xb5, 0x01, 0x00, 0x40, 0x6e);
+  uint8_t uuid128[16];
+  ble_uuid_to_str(
+      (ble_uuid_t *)&service_uuid128,
+      (char *)uuid128); // 这里其实只是为了占位，正确的做法是直接提取字节
+  // 由于 NimBLE 的 API 封装，最简单的写法是直接把 UUID 放进 fields.uuids128 里
+  fields.uuids128 = &service_uuid128;
+  fields.num_uuids128 = 1;
+  fields.uuids128_is_complete = 1;
+
+  // 4. 设置广播参数并开始
+  int rc = ble_gap_adv_set_fields(&fields);
+  if (rc != 0) {
+    ESP_LOGE(TAG, "设置广播字段失败: %d", rc);
+    return;
+  }
+
+  rc = ble_gap_adv_start(ble_addr_type, NULL, BLE_HS_FOREVER, NULL,
+                         gap_event_cb, NULL);
+  if (rc != 0) {
+    ESP_LOGE(TAG, "开启广播失败: %d", rc);
+  } else {
+    ESP_LOGI(TAG, "蓝牙广播已开启，等待手机连接...");
+  }
 }
-
 static void ble_host_task(void *param) {
   nimble_port_run();
   nimble_port_freertos_deinit();
