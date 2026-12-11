@@ -43,28 +43,30 @@ static int gatt_svr_access_cb(uint16_t conn_handle, uint16_t attr_handle,
                               struct ble_gatt_access_ctxt *ctxt, void *arg) {
   switch (ctxt->op) {
   case BLE_GATT_ACCESS_OP_WRITE_CHR:
-    if (attr_handle == (notify_handle - 1)) { // Write 句柄通常在 Notify 之前
-      // 扩大到 256 字节，防止密码过长导致栈溢出
-      char buf[256] = {0};
-      uint16_t len = OS_MBUF_PKTLEN(ctxt->om);
-      if (len < sizeof(buf)) {
-        ble_hs_mbuf_to_flat(ctxt->om, buf, len, NULL);
-        ESP_LOGI(TAG, "收到写入数据: %s", buf);
 
-        // 解析 "SSID,Password"
-        char *comma = strchr(buf, ',');
-        if (comma) {
-          *comma = '\0';
-          strncpy(wifi_ssid, buf, sizeof(wifi_ssid) - 1);
-          strncpy(wifi_pass, comma + 1, sizeof(wifi_pass) - 1);
-          ready_to_connect = true;
-          ESP_LOGI(TAG, "解析成功: SSID=%s, PASS=%s", wifi_ssid, wifi_pass);
-        } else {
-          ESP_LOGW(TAG, "格式错误，请使用 'SSID,Password' 格式");
-        }
+    // 扩大到 256 字节，防止密码过长导致栈溢出
+    char buf[256] = {0};
+    uint16_t len = OS_MBUF_PKTLEN(ctxt->om);
+    if (len < sizeof(buf)) {
+      ble_hs_mbuf_to_flat(ctxt->om, buf, len, NULL);
+      ESP_LOGI(TAG, "收到写入数据: %s", buf);
+
+      // 解析 "SSID,Password"
+      char *comma = strchr(buf, ',');
+      if (comma) {
+        *comma = '\0';
+        strncpy(wifi_ssid, buf, sizeof(wifi_ssid) - 1);
+        strncpy(wifi_pass, comma + 1, sizeof(wifi_pass) - 1);
+        ready_to_connect = true;
+        ESP_LOGI(TAG, "解析成功: SSID=%s, PASS=%s", wifi_ssid, wifi_pass);
+      } else {
+        ESP_LOGW(TAG, "格式错误，请使用 'SSID,Password' 格式");
       }
     }
     break;
+  case BLE_GATT_ACCESS_OP_READ_CHR:
+    break;
+
   default:
     break;
   }
