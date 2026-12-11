@@ -14,8 +14,8 @@ static uint8_t ble_addr_type;
 static uint16_t conn_handle = 0;
 
 // 蓝牙状态变量
-static char wifi_ssid[32] = {0};
-static char wifi_pass[64] = {0};
+char wifi_ssid[32] = {0};
+char wifi_pass[64] = {0};
 static bool ready_to_connect = false;
 
 // 定义我们的自定义 128 位 UUID
