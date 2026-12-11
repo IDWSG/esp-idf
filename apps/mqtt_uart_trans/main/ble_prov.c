@@ -128,34 +128,36 @@ static void ble_advertise(void) {
   fields.name_len = strlen("ESP32");
   fields.name_is_complete = 1;
 
-  // 3. 声明服务 UUID
-  ble_uuid128_t service_uuid128 =
-      BLE_UUID128_INIT(0x9e, 0xca, 0xdc, 0x24, 0x0e, 0xe5, 0xa9, 0xe0, 0x93,
-                       0xf3, 0xa3, 0xb5, 0x01, 0x00, 0x40, 0x6e);
-  uint8_t uuid128[16];
-  ble_uuid_to_str(
-      (ble_uuid_t *)&service_uuid128,
-      (char *)uuid128); // 这里其实只是为了占位，正确的做法是直接提取字节
-  // 由于 NimBLE 的 API 封装，最简单的写法是直接把 UUID 放进 fields.uuids128 里
-  fields.uuids128 = &service_uuid128;
-  fields.num_uuids128 = 1;
-  fields.uuids128_is_complete = 1;
-
-  // 4. 设置广播参数并开始
+  // 3. 设置广播参数
   int rc = ble_gap_adv_set_fields(&fields);
   if (rc != 0) {
     ESP_LOGE(TAG, "设置广播字段失败: %d", rc);
     return;
   }
 
+  // 4. 将 128 位 UUID 放到扫描响应包 (scan response) 里，而不是主广播包里！
+  // 这样可以避开 31 字节的长度限制
+  struct ble_hs_adv_fields rsp_fields;
+  memset(&rsp_fields, 0, sizeof(rsp_fields));
+  rsp_fields.uuids128 = &service_uuid;
+  rsp_fields.num_uuids128 = 1;
+  rsp_fields.uuids128_is_complete = 1;
+  rc = ble_gap_adv_rsp_set_fields(&rsp_fields);
+  if (rc != 0) {
+    ESP_LOGE(TAG, "设置扫描响应字段失败: %d", rc);
+    return;
+  }
+
+  // 5. 开启广播
   rc = ble_gap_adv_start(ble_addr_type, NULL, BLE_HS_FOREVER, NULL,
                          gap_event_cb, NULL);
-  if (rc != 0) {
-    ESP_LOGE(TAG, "开启广播失败: %d", rc);
-  } else {
+  if (rc == 0) {
     ESP_LOGI(TAG, "蓝牙广播已开启，等待手机连接...");
+  } else {
+    ESP_LOGE(TAG, "开启广播失败: %d", rc);
   }
 }
+
 static void ble_host_task(void *param) {
   nimble_port_run();
   nimble_port_freertos_deinit();
