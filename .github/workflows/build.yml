@@ -62,6 +62,9 @@ jobs:
 
       - name: Build in ESP-IDF container
         run: |
+          # 使用自定义的skdconfig
+          cp ${{ env.PROJECT_PATH }}/sdkconfig.defaults ${{ env.PROJECT_PATH }}/sdkconfig
+          
           docker run --rm \
             -v ${{ github.workspace }}:/project \
             -v $HOME/.espressif:/root/.espressif \
