@@ -80,9 +80,7 @@ jobs:
             echo "::error::未找到 $SRC，请确认构建时生成了编译数据库"
             exit 1
           fi
-        # 修复 Docker 容器 root 用户留下的权限问题
           sudo chown -R $(whoami):$(whoami) "${{ env.PROJECT_PATH }}/build"
-
           sed "s|/project|${{ github.workspace }}|g" "$SRC" \
             > "${{ env.PROJECT_PATH }}/build/compile_commands.local.json"
           echo "已生成 compile_commands.local.json，大小 $(wc -c < "${{ env.PROJECT_PATH }}/build/compile_commands.local.json") 字节"
