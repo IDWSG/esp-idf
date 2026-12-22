@@ -5,7 +5,7 @@ on:
   # push:
   #   branches: [ main, master ]
   # pull_request:
-  
+
   workflow_dispatch:
     inputs:
       project_path:
@@ -64,7 +64,7 @@ jobs:
         run: |
           # 使用自定义的skdconfig
           cp ${{ env.PROJECT_PATH }}/sdkconfig.defaults ${{ env.PROJECT_PATH }}/sdkconfig
-          
+
           docker run --rm \
             -v ${{ github.workspace }}:/project \
             -v $HOME/.espressif:/root/.espressif \
@@ -72,6 +72,18 @@ jobs:
             -e IDF_TARGET=${{ env.ESP_TARGET }} \
             espressif/idf:${{ env.IDF_VERSION }} \
             bash -c "idf.py set-target ${{ env.ESP_TARGET }} && idf.py build"
+
+      - name: Rewrite compile_commands paths for local clangd #重写 compile_commands.json 路径
+        run: |
+          SRC="${{ env.PROJECT_PATH }}/build/compile_commands.json"
+          if [ ! -f "$SRC" ]; then
+            echo "::error::未找到 $SRC，请确认构建时生成了编译数据库"
+            exit 1
+          fi
+          sed "s|/project|${{ github.workspace }}|g" "$SRC" \
+            > "${{ env.PROJECT_PATH }}/build/compile_commands.local.json"
+          echo "已生成 compile_commands.local.json，大小 $(wc -c < "${{ env.PROJECT_PATH }}/build/compile_commands.local.json") 字节"
+
 
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
@@ -85,3 +97,10 @@ jobs:
             ${{ env.PROJECT_PATH }}/build/*.json
           # path: ${{ env.PROJECT_PATH }}/build/
           if-no-files-found: warn
+
+      - name: Upload compile_commands for local clangd
+        uses: actions/upload-artifact@v4
+        with:
+          name: compile-commands-${{ env.ESP_TARGET }}
+          path: ${{ env.PROJECT_PATH }}/build/compile_commands.local.json
+          if-no-files-found: error

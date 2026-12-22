@@ -9,7 +9,6 @@
 #include <stdio.h>
 #include <string.h>
 
-
 // 引入你自己的模块
 #include "app_mqtt.h"
 #include "app_uart.h"
@@ -141,8 +140,7 @@ void app_main(void) {
 
     // 6. 启动 MQTT 客户端 (填你真实的 MQTT 服务器地址)
     ESP_LOGI(TAG, "启动 MQTT 客户端...");
-    mqtt_app_start(
-        "mqtt://192.168.43.1:1883"); //
+    mqtt_app_start("mqtt://163.47.133.35:1883");
 
     // 7. 启动 UART 接收任务，实现串口->MQTT的透传
     ESP_LOGI(TAG, "启动 UART 任务...");
