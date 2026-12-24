@@ -66,7 +66,7 @@ static uint16_t crc16_modbus(const uint8_t *data, uint16_t length)
 
 static void ota_send(uint16_t conn_handle, const uint8_t *data, uint16_t len)
 {
-    int rc = ble_gatt_notify_data(conn_handle, data, len);
+    int rc = app_ble_gatt_notify_data(conn_handle, data, len);
     if (rc != 0) {
         ESP_LOGW(TAG, "notify failed: %d", rc);
     }
@@ -129,7 +129,7 @@ static void ota_handle_start(const ota_frame_t *frame)
 
     /* 帧 [2..7] 为正序 BLE MAC，本机地址数组为小端存储 */
     uint8_t addr[6] = {0};
-    if (ble_gap_get_addr(addr) != ESP_OK) {
+    if (app_ble_gap_get_addr(addr) != ESP_OK) {
         ota_fail(OTA_ERR_MAC);
         return;
     }

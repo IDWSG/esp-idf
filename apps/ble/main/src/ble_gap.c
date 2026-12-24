@@ -97,7 +97,7 @@ static int gap_event_cb(struct ble_gap_event *event, void *arg)
                  event->connect.status == 0 ? "ok" : "failed",
                  event->connect.status, event->connect.conn_handle);
         if (event->connect.status == 0) {
-            ble_gatt_on_connect(event->connect.conn_handle);
+            app_ble_gatt_on_connect(event->connect.conn_handle);
         } else {
             ble_advertise();
         }
@@ -105,7 +105,7 @@ static int gap_event_cb(struct ble_gap_event *event, void *arg)
 
     case BLE_GAP_EVENT_DISCONNECT:
         ESP_LOGI(TAG, "disconnect, reason=0x%x", event->disconnect.reason);
-        ble_gatt_on_disconnect(event->disconnect.conn.conn_handle);
+        app_ble_gatt_on_disconnect(event->disconnect.conn.conn_handle);
         ble_ota_on_disconnect();
         ble_advertise();
         return 0;
@@ -118,7 +118,7 @@ static int gap_event_cb(struct ble_gap_event *event, void *arg)
         ESP_LOGI(TAG, "subscribe, conn_handle=%d attr_handle=%d notify=%d",
                  event->subscribe.conn_handle, event->subscribe.attr_handle,
                  event->subscribe.cur_notify);
-        ble_gatt_on_subscribe(event->subscribe.conn_handle,
+        app_ble_gatt_on_subscribe(event->subscribe.conn_handle,
                               event->subscribe.attr_handle,
                               event->subscribe.cur_notify != 0);
         return 0;
@@ -145,7 +145,7 @@ static void ble_host_task(void *param)
     nimble_port_freertos_deinit();
 }
 
-void ble_gap_init(void)
+void app_ble_gap_init(void)
 {
     esp_err_t ret = nimble_port_init();
     if (ret != ESP_OK) {
@@ -155,7 +155,7 @@ void ble_gap_init(void)
 
     ble_hs_cfg.reset_cb = ble_on_reset;
     ble_hs_cfg.sync_cb = ble_on_sync;
-    ble_hs_cfg.gatts_register_cb = ble_gatt_register_cb;
+    ble_hs_cfg.gatts_register_cb = app_ble_gatt_register_cb;
     ble_hs_cfg.store_status_cb = NULL;
 
     ble_svc_gap_init();
@@ -164,14 +164,14 @@ void ble_gap_init(void)
     assert(rc == 0);
 }
 
-void ble_gap_start(void)
+void app_ble_gap_start(void)
 {
     ble_store_config_init();
     nimble_port_freertos_init(ble_host_task);
     ESP_LOGI(TAG, "GAP started, device name: %s", BLE_DEVICE_NAME);
 }
 
-esp_err_t ble_gap_get_addr(uint8_t addr[6])
+esp_err_t app_ble_gap_get_addr(uint8_t addr[6])
 {
     return ble_hs_id_copy_addr(own_addr_type, addr, NULL) == 0 ? ESP_OK : ESP_FAIL;
 }

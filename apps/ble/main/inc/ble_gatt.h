@@ -17,15 +17,15 @@ typedef int (*ota_ble_write_cb_t)(const uint8_t *data, uint16_t len);
 
 struct ble_gatt_register_ctxt;
 
-int ble_gatt_init(void);
-void ble_gatt_register_cb(struct ble_gatt_register_ctxt *ctxt, void *arg);
+int app_ble_gatt_init(void);
+void app_ble_gatt_register_cb(struct ble_gatt_register_ctxt *ctxt, void *arg);
 
 /* 由 ble_gap 模块在对应 GAP 事件里转发 */
-void ble_gatt_on_connect(uint16_t conn_handle);
-void ble_gatt_on_disconnect(uint16_t conn_handle);
-void ble_gatt_on_subscribe(uint16_t conn_handle, uint16_t attr_handle, bool cur_notify);
+void app_ble_gatt_on_connect(uint16_t conn_handle);
+void app_ble_gatt_on_disconnect(uint16_t conn_handle);
+void app_ble_gatt_on_subscribe(uint16_t conn_handle, uint16_t attr_handle, bool cur_notify);
 
 void ota_ble_set_write_cb(ota_ble_write_cb_t cb);
-int ble_gatt_notify_data(uint16_t conn_handle, const uint8_t *data, uint16_t len);
+int app_ble_gatt_notify_data(uint16_t conn_handle, const uint8_t *data, uint16_t len);
 
 #endif /* BLE_GATT_H */

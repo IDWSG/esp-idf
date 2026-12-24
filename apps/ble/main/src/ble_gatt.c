@@ -77,7 +77,7 @@ static const struct ble_gatt_svc_def gatt_svcs[] = {
     }
 };
 
-void ble_gatt_register_cb(struct ble_gatt_register_ctxt *ctxt, void *arg)
+void app_ble_gatt_register_cb(struct ble_gatt_register_ctxt *ctxt, void *arg)
 {
     char buf[BLE_UUID_STR_LEN];
     (void)arg;
@@ -101,7 +101,7 @@ void ble_gatt_register_cb(struct ble_gatt_register_ctxt *ctxt, void *arg)
     }
 }
 
-int ble_gatt_init(void)
+int app_ble_gatt_init(void)
 {
     ble_svc_gatt_init();
 
@@ -123,19 +123,19 @@ void ota_ble_set_write_cb(ota_ble_write_cb_t cb)
     ota_write_cb = cb;
 }
 
-void ble_gatt_on_connect(uint16_t conn_handle)
+void app_ble_gatt_on_connect(uint16_t conn_handle)
 {
     (void)conn_handle;
 }
 
-void ble_gatt_on_disconnect(uint16_t conn_handle)
+void app_ble_gatt_on_disconnect(uint16_t conn_handle)
 {
     if (conn_handle == ota_sub_conn) {
         ota_sub_conn = BLE_HS_CONN_HANDLE_NONE;
     }
 }
 
-void ble_gatt_on_subscribe(uint16_t conn_handle, uint16_t attr_handle, bool cur_notify)
+void app_ble_gatt_on_subscribe(uint16_t conn_handle, uint16_t attr_handle, bool cur_notify)
 {
     if (attr_handle != ota_notify_handle) {
         return;
@@ -144,7 +144,7 @@ void ble_gatt_on_subscribe(uint16_t conn_handle, uint16_t attr_handle, bool cur_
     ESP_LOGI(TAG, "notify %s (conn_handle=%d)", cur_notify ? "enabled" : "disabled", conn_handle);
 }
 
-int ble_gatt_notify_data(uint16_t conn_handle, const uint8_t *data, uint16_t len)
+int app_ble_gatt_notify_data(uint16_t conn_handle, const uint8_t *data, uint16_t len)
 {
     if (conn_handle == BLE_HS_CONN_HANDLE_NONE) {
         conn_handle = ota_sub_conn;
