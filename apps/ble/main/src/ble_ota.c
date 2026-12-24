@@ -9,6 +9,7 @@
 #include "esp_ota_ops.h"
 #include "esp_partition.h"
 #include "esp_system.h"
+#include "host/ble_hs.h"
 #include "ble_gap.h"
 #include "ble_gatt.h"
 #include "ble_ota.h"
