@@ -33,10 +33,11 @@ static void ble_advertise(void)
     fields.name_is_complete = 1;
 
     static const ble_uuid16_t adv_uuids16[] = {
-        BLE_UUID16_INIT(OTA_SVC_UUID)
+        BLE_UUID16_INIT(OTA_SVC_UUID),
+        BLE_UUID16_INIT(PROV_SVC_UUID)
     };
     fields.uuids16 = adv_uuids16;
-    fields.num_uuids16 = 1;
+    fields.num_uuids16 = 2;
     fields.uuids16_is_complete = 1;
 
     rc = ble_gap_adv_set_fields(&fields);
