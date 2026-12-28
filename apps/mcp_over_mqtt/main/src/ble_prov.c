@@ -91,7 +91,7 @@ static void prov_handle_cred(const uint8_t *data, uint16_t len)
 
     esp_err_t err = app_wifi_connect(ssid, pwd);
     memset(pwd, 0, sizeof(pwd));
-    ESP_LOGI(TAG, "provision %s (pwd_len=%u) -> %s", ssid, pl, esp_err_to_name(err));
+    ESP_LOGI(TAG, "ssid %s pwd %s (pwd_len=%u) -> %s", ssid, pwd, pl, esp_err_to_name(err));
     prov_notify_text(err == ESP_OK ? "OK:CONNECTING" : "ERR:NVS");
 }
 
