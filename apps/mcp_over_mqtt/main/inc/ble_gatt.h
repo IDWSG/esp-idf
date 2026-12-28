@@ -9,7 +9,7 @@
 #define PROV_CHAR_TXD_NOTIFY 0xFF61
 #define PROV_CHAR_RXD_WRITE  0xFF62
 #define PROV_CHAR_VAL_READ   0xFF63
-#define PROV_RXD_MAX_LEN     20
+#define PROV_RXD_MAX_LEN     64
 
 typedef int (*prov_ble_write_cb_t)(const uint8_t *data, uint16_t len);
 typedef int (*prov_ble_read_cb_t)(uint8_t *buf, uint16_t max_len);

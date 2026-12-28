@@ -8,7 +8,7 @@
 
 static const char *TAG = "BLE_GATT";
 
-#define GATT_RX_BUF_LEN 64
+#define GATT_RX_BUF_LEN 128
 
 static const ble_uuid16_t prov_svc_uuid  = BLE_UUID16_INIT(PROV_SVC_UUID);
 static const ble_uuid16_t prov_txd_uuid  = BLE_UUID16_INIT(PROV_CHAR_TXD_NOTIFY);

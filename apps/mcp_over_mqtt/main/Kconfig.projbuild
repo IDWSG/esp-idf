@@ -2,10 +2,10 @@ menu "MCP over MQTT Configuration"
 
     config MCP_MQTT_BROKER_URI
         string "Local EMQX Broker URI"
-        default "mqtt://192.168.1.100:1883"
+        default "mqtt://192.168.100.87:1883"
         help
             ESP32 与 PC 连接同一 WiFi 时，填入 PC 的局域网 IP，例如
-            mqtt://192.168.1.100:1883。必须支持 MQTT 5.0（本地 EMQX 默认支持）。
+            mqtt://192.168.100.87:1883。必须支持 MQTT 5.0（本地 EMQX 默认支持）。
 
     config MCP_MQTT_USERNAME
         string "MQTT Username"
