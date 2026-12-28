@@ -88,10 +88,10 @@ static void prov_handle_cred(const uint8_t *data, uint16_t len)
     char pwd[APP_WIFI_PASS_MAX + 1] = {0};
     memcpy(ssid, data + 1, sl);
     memcpy(pwd, data + 1 + sl, pl);
+    ESP_LOGI(TAG, "ssid %s pwd %s (pwd_len=%u) -> %s", ssid, pwd, pl, esp_err_to_name(err));
 
     esp_err_t err = app_wifi_connect(ssid, pwd);
-    memset(pwd, 0, sizeof(pwd));
-    ESP_LOGI(TAG, "ssid %s pwd %s (pwd_len=%u) -> %s", ssid, pwd, pl, esp_err_to_name(err));
+    // memset(pwd, 0, sizeof(pwd));
     prov_notify_text(err == ESP_OK ? "OK:CONNECTING" : "ERR:NVS");
 }
 
