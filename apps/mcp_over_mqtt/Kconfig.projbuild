@@ -1,0 +1,46 @@
+menu "MCP over MQTT Configuration"
+
+    config MCP_MQTT_BROKER_URI
+        string "Local EMQX Broker URI"
+        default "mqtt://192.168.1.100:1883"
+        help
+            ESP32 与 PC 连接同一 WiFi 时，填入 PC 的局域网 IP，例如
+            mqtt://192.168.1.100:1883。必须支持 MQTT 5.0（本地 EMQX 默认支持）。
+
+    config MCP_MQTT_USERNAME
+        string "MQTT Username"
+        default ""
+        help
+            EMQX 未开启认证时留空。
+
+    config MCP_MQTT_PASSWORD
+        string "MQTT Password"
+        default ""
+        help
+            EMQX 未开启认证时留空。
+
+    config MCP_DEVICE_NAME
+        string "MCP Server Name"
+        default "ESP32 MCP UART Server"
+        help
+            MCP over MQTT 服务发现使用的名称。
+
+    config MCP_BLE_DEVICE_NAME
+        string "BLE Provisioning Device Name"
+        default "MCP_MQTT_PROV"
+
+    config MCP_UART_TX_PIN
+        int "UART1 TX GPIO"
+        range 0 48
+        default 5
+
+    config MCP_UART_RX_PIN
+        int "UART1 RX GPIO"
+        range 0 48
+        default 6
+
+    config MCP_UART_BAUD
+        int "UART1 Baud Rate"
+        default 115200
+
+endmenu
