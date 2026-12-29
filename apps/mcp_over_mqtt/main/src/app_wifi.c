@@ -213,17 +213,21 @@ void app_wifi_set_evt_cb(app_wifi_evt_cb_t cb)
 esp_err_t app_wifi_connect(const char *ssid, const char *pass)
 {
     if (ssid == NULL) {
+        ESP_LOG_ERROR("ssid is null");
         return ESP_ERR_INVALID_ARG;
     }
     size_t sl = strlen(ssid);
     if (sl == 0 || sl > APP_WIFI_SSID_MAX) {
+        ESP_LOG_ERROR("ssid length is %d, over max length %d", sl, APP_WIFI_SSID_MAX);
         return ESP_ERR_INVALID_ARG;
     }
     if (pass == NULL) {
         pass = "";
     }
     size_t pl = strlen(pass);
+    ESP_LOGE("pass length is %d, pass: %s", pl, pass);
     if (pl > APP_WIFI_PASS_MAX) {
+        ESP_LOG_ERROR("pass length is over max length");
         return ESP_ERR_INVALID_ARG;
     }
 
